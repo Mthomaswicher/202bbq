@@ -2,7 +2,7 @@
 
 Task: Rebuild 202barbecue.com as a multi-page BBQ ordering site that converts visitors into weekend tray orders, nationwide oxtail orders, and catering inquiries.
 
-Context: 202BBQ, a DC small-batch BBQ catering company run by Matt. Trays are ordered Mon–Thu for weekend pickup/delivery in the DMV; Oxtail Softballs ship nationwide; popups and the Dupont farmers market run year-round. Many customers are older, so legibility and obvious paths are product requirements. Standalone site on GitHub Pages at 202barbecue.com.
+Context: 202BBQ, a DC small-batch BBQ catering company run by Matt. Trays are ordered Mon–Thu for weekend pickup/delivery Friday through Sunday in the DMV; Oxtail Softballs ship nationwide; popups and the Dupont farmers market run year-round. Many customers are older, so legibility and obvious paths are product requirements. Standalone site on GitHub Pages at 202barbecue.com.
 
 Elements: Four pages. Home: cinematic food-video hero (Savor reference), social proof, events preview, Built in DC story, reviews, FAQ. Order: UberEats-pattern menu with sticky category tabs, item cards (photo where available, deliberate no-photo treatment otherwise), cart, one unified checkout flow. Catering: inquiry form, custom consistent dropdowns. Events: upcoming/past tabs. Shared: header, footer, cart drawer, toasts.
 

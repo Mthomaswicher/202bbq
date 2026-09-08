@@ -445,27 +445,19 @@ export default function Checkout({ active, onBackToCart }) {
               <h3 className="order-step__title" ref={headingRef} tabIndex={-1}>When</h3>
             </legend>
             {errors.day && <p className="field__error" id="co-day-error">{errors.day}</p>}
-            <label className="choice order-choice" htmlFor="co-day-sat">
-              <input
-                type="radio"
-                id="co-day-sat"
-                name="co-day"
-                checked={form.day === 'Saturday'}
-                onChange={() => setF('day', 'Saturday')}
-                aria-describedby={errors.day ? 'co-day-error' : undefined}
-              />
-              <span><span className="order-choice__title">Saturday, {weekend.Saturday.date}</span></span>
-            </label>
-            <label className="choice order-choice" htmlFor="co-day-sun">
-              <input
-                type="radio"
-                id="co-day-sun"
-                name="co-day"
-                checked={form.day === 'Sunday'}
-                onChange={() => setF('day', 'Sunday')}
-              />
-              <span><span className="order-choice__title">Sunday, {weekend.Sunday.date}</span></span>
-            </label>
+            {['Friday', 'Saturday', 'Sunday'].map(day => (
+              <label className="choice order-choice" htmlFor={`co-day-${day.toLowerCase()}`} key={day}>
+                <input
+                  type="radio"
+                  id={`co-day-${day.toLowerCase()}`}
+                  name="co-day"
+                  checked={form.day === day}
+                  onChange={() => setF('day', day)}
+                  aria-describedby={errors.day ? 'co-day-error' : undefined}
+                />
+                <span><span className="order-choice__title">{day}, {weekend[day].date}</span></span>
+              </label>
+            ))}
           </fieldset>
           <SelectField id="co-window" label="Time window"
             value={form.window} onChange={bind('window')} error={errors.window}>

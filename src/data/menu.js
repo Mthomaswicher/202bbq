@@ -345,7 +345,7 @@ export const TESTIMONIALS = [
 export const FAQS = [
   {
     q: 'When can I place an order?',
-    a: 'Orders are open Monday through Thursday each week. Everything is smoked fresh overnight Friday so your order is ready Saturday and Sunday. The order window closes Thursday night.',
+    a: 'Orders are open Monday through Thursday each week, and the window closes Thursday night. Pickup and delivery run Friday through Sunday.',
   },
   {
     q: "What's the difference between a Full Tray and Half Tray?",

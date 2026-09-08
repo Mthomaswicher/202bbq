@@ -182,7 +182,7 @@ export default function Order() {
           <p className="order-chip">{statusChip()}</p>
         </div>
         <p className="order-head__line">
-          Order Monday–Thursday. Pickup or DMV delivery Saturday &amp; Sunday. {PLAN_RULE}{' '}
+          Order Monday–Thursday. Pickup or DMV delivery Friday through Sunday. {PLAN_RULE}{' '}
           Or call <a href={PHONE_HREF}>{PHONE}</a> and we'll take your order.
         </p>
       </header>

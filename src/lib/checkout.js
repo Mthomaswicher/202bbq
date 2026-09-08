@@ -53,10 +53,11 @@ export function clearSubmittedOrder() {
 
 // The concrete dates behind the bare "Saturday" / "Sunday" choices, in
 // America/New_York. Business rule: orders run Monday through Thursday for the
-// coming weekend. From Friday the imminent weekend is already on the smoker,
-// so Friday and Saturday point at the following weekend. Sunday's next
-// Saturday already is the following weekend, so it needs no shift.
-// Returns { Saturday: { date: 'September 12', year: 2026 }, Sunday: {...} }.
+// coming Friday-through-Sunday delivery window. From Friday the imminent
+// window is already on the smoker, so Friday and Saturday point at the
+// following weekend. Sunday's next Saturday already is the following
+// weekend, so it needs no shift.
+// Returns { Friday: { date: 'September 11', year: 2026 }, Saturday: {...}, Sunday: {...} }.
 export function upcomingWeekendDates(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
@@ -68,9 +69,11 @@ export function upcomingWeekendDates(now = new Date()) {
   if (dow === 5 || dow === 6) toSat += 7;
   const DAY_MS = 86400000;
   const sat = new Date(Date.UTC(+get('year'), +get('month') - 1, +get('day')) + toSat * DAY_MS);
+  const fri = new Date(sat.getTime() - DAY_MS);
   const sun = new Date(sat.getTime() + DAY_MS);
   const fmt = d => d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' });
   return {
+    Friday: { date: fmt(fri), year: fri.getUTCFullYear() },
     Saturday: { date: fmt(sat), year: sat.getUTCFullYear() },
     Sunday: { date: fmt(sun), year: sun.getUTCFullYear() },
   };

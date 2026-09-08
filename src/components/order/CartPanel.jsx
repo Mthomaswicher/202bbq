@@ -136,7 +136,7 @@ export default function CartPanel() {
             Close
           </button>
         </div>
-        <p className="order-panel__context">Pickup or DMV delivery · Sat–Sun</p>
+        <p className="order-panel__context">Pickup or DMV delivery · Fri–Sun</p>
 
         {mode === 'cart' && (
           <div className="order-panel__pinned">

@@ -179,13 +179,13 @@ export default function Home() {
           </h1>
           <p className="home-hero__sub">
             Small-batch barbecue, born in DC. Order Monday through Thursday for
-            weekend pickup or delivery across the DMV.
+            pickup or delivery Friday through Sunday, across the DMV.
           </p>
           <div className="home-hero__ctas">
-            <Link to="/order" className="btn btn--primary">Order This Weekend</Link>
+            <Link to="/order" className="btn btn--primary">Order Now</Link>
             <Link to="/catering" className="btn btn--secondary">Plan Catering</Link>
           </div>
-          <p className="home-hero__fact">Orders close Thursday night. We smoke Friday.</p>
+          <p className="home-hero__fact">Orders close Thursday night. Delivery runs Friday through Sunday.</p>
         </div>
       </section>
 
@@ -215,8 +215,8 @@ export default function Home() {
         <div className="wrap">
           <h2 className="home-week__sentence">
             <span className="home-week__line">Order by Thursday.</span>
-            <span className="home-week__line home-week__line--ember">We smoke Friday night.</span>
-            <span className="home-week__line">You eat all weekend.</span>
+            <span className="home-week__line home-week__line--ember">We smoke overnight.</span>
+            <span className="home-week__line">You eat Friday through Sunday.</span>
           </h2>
           <p className="home-week__link">
             <Link to="/order" className="btn btn--quiet">See the menu</Link>

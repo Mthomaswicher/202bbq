@@ -20,7 +20,7 @@ export default function Footer() {
           <div>
             <a href={PHONE_HREF}>{PHONE}</a>
             <a href={INSTAGRAM} target="_blank" rel="noreferrer">@202_bbq on Instagram</a>
-            <p className="site-footer__hours">Order Mon–Thu · Pickup &amp; delivery Sat–Sun</p>
+            <p className="site-footer__hours">Order Mon–Thu · Pickup &amp; delivery Fri–Sun</p>
           </div>
         </div>
       </div>
