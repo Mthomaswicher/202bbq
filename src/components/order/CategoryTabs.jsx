@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MENU_CATEGORIES } from '../../data/menu.js';
 
 const TABS = [
@@ -7,35 +7,53 @@ const TABS = [
 ];
 
 // UberEats pattern: a sticky row of category buttons that anchor-scroll to
-// menu sections. The active tab follows scroll via IntersectionObserver.
+// menu sections. The active tab follows scroll position; updates are
+// suppressed while a click-initiated smooth scroll is in flight, then
+// recomputed once scrolling settles, so the clicked tab never gets
+// overwritten mid-animation.
 export default function CategoryTabs() {
   const [active, setActive] = useState(TABS[0].id);
+  const suppressUntil = useRef(0);
+  const settleTimer = useRef(0);
 
   useEffect(() => {
-    const sections = TABS.map(t => document.getElementById(t.id)).filter(Boolean);
-    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
-
-    // The reading line sits just under the sticky header + tabs (88px
-    // scroll-padding + 72px scroll-margin). The current section is the last
-    // one whose top has crossed it; IO callbacks are the scroll trigger.
     const READING_LINE = 170;
-    const io = new IntersectionObserver(
-      () => {
-        let current = TABS[0].id;
-        for (const tab of TABS) {
-          const el = document.getElementById(tab.id);
-          if (el && el.getBoundingClientRect().top <= READING_LINE) current = tab.id;
+    const compute = () => {
+      let current = TABS[0].id;
+      for (const tab of TABS) {
+        const el = document.getElementById(tab.id);
+        if (el && el.getBoundingClientRect().top <= READING_LINE) current = tab.id;
+      }
+      setActive(current);
+    };
+
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (Date.now() < suppressUntil.current) {
+          // A click owns the highlight; recompute once the scroll settles.
+          clearTimeout(settleTimer.current);
+          settleTimer.current = setTimeout(compute, 180);
+          return;
         }
-        setActive(current);
-      },
-      { rootMargin: '-160px 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] }
-    );
-    sections.forEach(s => io.observe(s));
-    return () => io.disconnect();
+        compute();
+      });
+    };
+
+    compute();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+      clearTimeout(settleTimer.current);
+    };
   }, []);
 
   const go = id => {
     setActive(id);
+    suppressUntil.current = Date.now() + 900;
     document.getElementById(id)?.scrollIntoView();
   };
 

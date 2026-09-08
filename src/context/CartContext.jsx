@@ -16,9 +16,11 @@ export function CartProvider({ children }) {
   const hasLocalItems    = entries.some(e => e.type !== 'shipping');
   const hasShippingItems = entries.some(e => e.type === 'shipping');
 
-  // options: { type='local', flavor=null, stripeLink=null, price (shipping only), qty=1 }
+  // options: { type='local', flavor=null, stripeLink=null, price (shipping only), qty=1,
+  //   silent=false }. silent skips the add_to_cart event; only the cart
+  //   rehydration path uses it, so a reload doesn't re-fire GA for old adds.
   const addToCart = useCallback((item, size, options = {}) => {
-    const { type = 'local', flavor = null, stripeLink = null, qty: addQty = 1 } = options;
+    const { type = 'local', flavor = null, stripeLink = null, qty: addQty = 1, silent = false } = options;
 
     let price;
     if (type === 'shipping') {
@@ -39,11 +41,13 @@ export function CartProvider({ children }) {
         : { item, size, price, qty: addQty, type, flavor, stripeLink },
     }));
 
-    track('add_to_cart', {
-      currency: 'USD',
-      value: typeof price === 'number' ? price : 0,
-      items: [{ item_id: item.id, item_name: item.name, item_variant: size, price: typeof price === 'number' ? price : 0, quantity: addQty }],
-    });
+    if (!silent) {
+      track('add_to_cart', {
+        currency: 'USD',
+        value: typeof price === 'number' ? price : 0,
+        items: [{ item_id: item.id, item_name: item.name, item_variant: size, price: typeof price === 'number' ? price : 0, quantity: addQty }],
+      });
+    }
 
     return item.name;
   }, []);

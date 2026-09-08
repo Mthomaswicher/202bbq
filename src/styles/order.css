@@ -180,8 +180,25 @@
 .order-review__group p { margin: var(--s-1) 0 0; color: var(--muted); }
 .order-due { font-family: var(--font-display); font-size: var(--text-2xl); margin: var(--s-2) 0 var(--s-3); }
 
+/* Pinned money bar: checkout review (step 4) and the deposit phase. Sticks to
+   the bottom edge of the panel's scroll region so the amount and the action
+   never scroll away: the bottom-edge mirror of .order-panel__pinned in the
+   cart view. Separation by background shift (cream on white), no border. */
+.order-paybar {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; flex-direction: column; gap: var(--s-2);
+  margin-top: var(--s-4); padding: var(--s-3);
+  background: var(--bg-light); border-radius: var(--radius);
+}
+.order-paybar__due { margin: 0; font-weight: 700; }
+
 /* Deposit screen */
 .order-deposit__note { color: var(--muted); margin: var(--s-3) 0 0; }
+.order-deposit__legacy { font-weight: 700; margin: var(--s-2) 0 var(--s-3); }
+.order-deposit__back {
+  min-height: 48px; padding: 0; margin-top: var(--s-3);
+  justify-content: flex-start;
+}
 
 /* ---- Mobile: fixed bottom bar + full-screen cart sheet ---- */
 .order-bar { display: none; }

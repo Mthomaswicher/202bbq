@@ -31,8 +31,10 @@
 .site-header__burger { display: none; }
 
 @media (max-width: 700px) {
-  /* Space is tight with brand + cart + burger; the phone stays in page content and footer. */
-  .site-header__phone { display: none; }
+  /* Space is tight with brand + cart + burger; the number collapses to the icon, the tel: link stays. */
+  .site-header__phone { min-width: 48px; justify-content: center; font-size: var(--text-lg); }
+  .site-header__phone .site-header__phone-num { display: none; }
+  .site-header__phone span[aria-hidden] { display: inline; }
 }
 
 @media (max-width: 860px) {
@@ -84,6 +86,10 @@
 
 /* ---- Toasts (reused component, restyled) ---- */
 .toasts { position: fixed; bottom: var(--s-4); left: 50%; transform: translateX(-50%); z-index: 90; display: grid; gap: var(--s-2); }
+@media (max-width: 1020px) {
+  /* Sit above the fixed mobile order bar so toasts never occlude the cart CTA. */
+  .toasts { bottom: 96px; }
+}
 .toast {
   display: flex; align-items: center; gap: var(--s-2);
   background: var(--ink); color: var(--bg-light);

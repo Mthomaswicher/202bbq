@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
 import { depositOf, fmtUSD, PHONE, PHONE_HREF } from '../../data/menu.js';
 import { resolveEndpoint, submitToFormspree } from '../../lib/formspree.js';
-import { createDepositSession, newOrderRef, savePendingDeposit } from '../../lib/checkout.js';
+import {
+  createDepositSession, newOrderRef, savePendingDeposit,
+  readSubmittedOrder, saveSubmittedOrder, upcomingWeekendDates,
+} from '../../lib/checkout.js';
 import { track } from '../../lib/analytics.js';
 import PriceLine from '../PriceLine.jsx';
 
@@ -159,11 +162,17 @@ export default function Checkout({ active, onBackToCart }) {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const [session, setSession] = useState(null);
+  // The orderRef already POSTed to Formspree, if any. Survives a reload so a
+  // second Confirm never sends the same order request twice.
+  const [submittedRef, setSubmittedRef] = useState(() => readSubmittedOrder());
+
+  const weekend = useMemo(() => upcomingWeekendDates(), []);
 
   const headingRef = useRef(null);
   const summaryRef = useRef(null);
   const sendErrorRef = useRef(null);
   const sendingRef = useRef(false);
+  const fromReview = useRef(false);
 
   const setF = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const bind = key => e => setF(key, e.target.value);
@@ -192,16 +201,20 @@ export default function Checkout({ active, onBackToCart }) {
     const errs = validateStep(step, form);
     if (errs.length) { applyErrors(errs); return; }
     clearErrors();
+    // A "Change" jump from the review step goes straight back to review once
+    // the changed step validates — no re-walk of the steps in between.
+    if (fromReview.current) { fromReview.current = false; setStep(4); return; }
     setStep(s => s + 1);
   };
 
   const back = () => {
     clearErrors();
+    fromReview.current = false;
     if (step === 1) onBackToCart();
     else setStep(s => s - 1);
   };
 
-  const goTo = n => { clearErrors(); setStep(n); };
+  const goTo = n => { clearErrors(); fromReview.current = step === 4; setStep(n); };
 
   const gaItems = () => entries.map(en => ({
     item_id: en.item.id,
@@ -223,6 +236,9 @@ export default function Checkout({ active, onBackToCart }) {
       'Items': lines.join('\n'),
       'Fulfillment': form.fulfillment === 'delivery' ? 'DMV delivery' : 'Pickup in DC',
       'Day': form.day,
+      'Date': form.day && weekend[form.day]
+        ? `${form.day}, ${weekend[form.day].date}, ${weekend[form.day].year}`
+        : '',
       'Time window': form.window,
       'First name': form.firstName.trim(),
       'Last name': form.lastName.trim(),
@@ -253,6 +269,14 @@ export default function Checkout({ active, onBackToCart }) {
     }
     clearErrors();
     setSendError('');
+
+    // This order request already reached the inbox. Don't POST it again;
+    // go straight to the deposit.
+    if (submittedRef) {
+      setPhase('deposit');
+      return;
+    }
+
     sendingRef.current = true;
     setSending(true);
 
@@ -277,32 +301,46 @@ export default function Checkout({ active, onBackToCart }) {
       order_ref: orderRef,
       items: gaItems(),
     });
-    savePendingDeposit({ subtotal: cartTotal, email: form.email.trim(), orderRef });
+    saveSubmittedOrder(orderRef);
+    setSubmittedRef(orderRef);
     setPhase('deposit');
-    const s = await createDepositSession({ subtotal: cartTotal, orderRef, email: form.email.trim() });
-    setSession(s);
+  };
+
+  // Create the Stripe session whenever the deposit screen shows without one.
+  // "Back to your order" clears the session, so cart edits made there reprice
+  // the deposit at the live subtotal on the way back in.
+  useEffect(() => {
+    if (!active || phase !== 'deposit' || session || !submittedRef) return;
+    let stale = false;
+    const email = form.email.trim();
+    savePendingDeposit({ subtotal: cartTotal, email, orderRef: submittedRef });
+    createDepositSession({ subtotal: cartTotal, orderRef: submittedRef, email })
+      .then(s => { if (!stale) setSession(s); });
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, phase, session, submittedRef]);
+
+  const leaveDeposit = () => {
+    setSession(null);
+    onBackToCart();
   };
 
   if (phase === 'deposit') {
+    const legacy = session?.mode === 'legacy';
     return (
       <div className="order-deposit" role="alert">
         <p className="eyebrow">Action required</p>
         <h3 className="order-step__title" ref={headingRef} tabIndex={-1}>One more step</h3>
         <p>Your order isn't locked in until the deposit is paid.</p>
-        <p className="order-due">{fmtUSD(depositOf(cartTotal))} due today</p>
+        {legacy ? (
+          <p className="order-deposit__legacy">
+            Deposit: {fmtUSD(depositOf(cartTotal))}. Pay the $20 hold now and we'll collect
+            the rest when we confirm.
+          </p>
+        ) : (
+          <p className="order-due">{fmtUSD(depositOf(cartTotal))} due today</p>
+        )}
         {!session && <p className="order-status" role="status">Setting up secure payment…</p>}
-        {session?.mode === 'legacy' && (
-          <p>Pay the $20 hold now; we'll collect the rest of the deposit when we confirm.</p>
-        )}
-        {session && session.mode !== 'none' && (
-          <button
-            type="button"
-            className="btn btn--primary order-panel__cta"
-            onClick={() => window.location.assign(session.url)}
-          >
-            Pay the deposit
-          </button>
-        )}
         {session?.mode === 'none' && (
           <p>
             We can't take card payments right now. Call <a href={PHONE_HREF}>{PHONE}</a> and
@@ -310,6 +348,28 @@ export default function Checkout({ active, onBackToCart }) {
           </p>
         )}
         <p className="order-deposit__note">You'll finish on a secure Stripe payment page.</p>
+        <p className="order-deposit__note">
+          Your order request is in. Changed something? Call <a href={PHONE_HREF}>{PHONE}</a>.
+        </p>
+        <button type="button" className="btn btn--quiet order-deposit__back" onClick={leaveDeposit}>
+          Back to your order
+        </button>
+        {session && session.mode !== 'none' && (
+          <div className="order-paybar">
+            <p className="order-paybar__due">
+              {legacy
+                ? `Deposit ${fmtUSD(depositOf(cartTotal))} · $20 hold today`
+                : `${fmtUSD(depositOf(cartTotal))} due today`}
+            </p>
+            <button
+              type="button"
+              className="btn btn--primary order-panel__cta"
+              onClick={() => window.location.assign(session.url)}
+            >
+              {legacy ? 'Pay the $20 hold' : 'Pay the deposit'}
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -353,7 +413,7 @@ export default function Checkout({ active, onBackToCart }) {
               />
               <span>
                 <span className="order-choice__title">DMV delivery</span>
-                <span className="order-choice__desc">Fee based on your location. We confirm before the weekend.</span>
+                <span className="order-choice__desc">DC, Maryland &amp; Virginia. Fee based on your location. We confirm before the weekend.</span>
               </span>
             </label>
             {form.fulfillment === 'delivery' && (
@@ -394,7 +454,7 @@ export default function Checkout({ active, onBackToCart }) {
                 onChange={() => setF('day', 'Saturday')}
                 aria-describedby={errors.day ? 'co-day-error' : undefined}
               />
-              <span><span className="order-choice__title">Saturday</span></span>
+              <span><span className="order-choice__title">Saturday, {weekend.Saturday.date}</span></span>
             </label>
             <label className="choice order-choice" htmlFor="co-day-sun">
               <input
@@ -404,7 +464,7 @@ export default function Checkout({ active, onBackToCart }) {
                 checked={form.day === 'Sunday'}
                 onChange={() => setF('day', 'Sunday')}
               />
-              <span><span className="order-choice__title">Sunday</span></span>
+              <span><span className="order-choice__title">Sunday, {weekend.Sunday.date}</span></span>
             </label>
           </fieldset>
           <SelectField id="co-window" label="Time window"
@@ -472,7 +532,7 @@ export default function Checkout({ active, onBackToCart }) {
           </ReviewGroup>
 
           <ReviewGroup title="When" changeLabel="day and time" onChange={() => goTo(2)}>
-            <p>{form.day} · {form.window}</p>
+            <p>{form.day}{weekend[form.day] ? `, ${weekend[form.day].date}` : ''} · {form.window}</p>
           </ReviewGroup>
 
           <ReviewGroup title="Your details" changeLabel="your details" onChange={() => goTo(3)}>
@@ -497,10 +557,13 @@ export default function Checkout({ active, onBackToCart }) {
             </div>
           )}
 
-          <button type="submit" className="btn btn--primary order-step__continue">
-            Confirm &amp; pay deposit
-          </button>
           <p className="order-status" role="status">{sending ? 'Sending your order…' : ''}</p>
+          <div className="order-paybar">
+            <p className="order-paybar__due">{fmtUSD(depositOf(cartTotal))} due today</p>
+            <button type="submit" className="btn btn--primary order-panel__cta">
+              Confirm &amp; pay deposit
+            </button>
+          </div>
         </form>
       )}
     </div>

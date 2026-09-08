@@ -357,7 +357,7 @@ export const FAQS = [
   },
   {
     q: 'Do you deliver, or is it pickup only?',
-    a: 'Both. Pickup is in DC (address confirmed with your order), and we deliver throughout the DMV for a fee based on your location. Oxtail Softballs ship nationwide, frozen, in an insulated box.',
+    a: 'Both. Pickup is in DC (address confirmed with your order), and we deliver throughout the DMV (DC, Maryland & Virginia) for a fee based on your location. Oxtail Softballs ship nationwide, frozen, in an insulated box.',
   },
   {
     q: "What does 'Market Price' mean?",

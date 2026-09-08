@@ -34,8 +34,9 @@ export default function Header() {
         </nav>
 
         <div className="site-header__actions">
-          <a className="site-header__phone" href={PHONE_HREF}>
-            <span aria-hidden="true">☎</span> {PHONE}
+          <a className="site-header__phone" href={PHONE_HREF} aria-label={`Call 202BBQ at ${PHONE}`}>
+            <span aria-hidden="true">☎</span>
+            <span className="site-header__phone-num">{PHONE}</span>
           </a>
           {pathname.startsWith('/order') && (
             <button type="button" className="btn btn--primary site-header__cart" onClick={openCart}>

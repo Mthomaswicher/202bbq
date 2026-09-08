@@ -115,13 +115,15 @@ export default function Events() {
             >
               <h2 className="visually-hidden">Upcoming events</h2>
 
-              <div className="card events-banner">
-                <hr className="flag-divider" aria-hidden="true" />
-                <p>
-                  <strong>202BBQ × Right Proper Brewing</strong> pop-up series.
-                  Grab a pint, grab some 'cue.
-                </p>
-              </div>
+              {upcoming.some(e => e.collab === 'right-proper') && (
+                <div className="card events-banner">
+                  <hr className="flag-divider" aria-hidden="true" />
+                  <p>
+                    <strong>202BBQ × Right Proper Brewing</strong> pop-up series.
+                    Grab a pint, grab some 'cue.
+                  </p>
+                </div>
+              )}
 
               <div className="events-grid">
                 {upcoming.map(e => (

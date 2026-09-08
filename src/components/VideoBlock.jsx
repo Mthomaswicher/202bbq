@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 // (WCAG 2.2.2), static poster under prefers-reduced-motion.
 export default function VideoBlock({ src, poster, label, className = '' }) {
   const videoRef = useRef(null);
-  const [playing, setPlaying] = useState(true);
+  // Autoplay can be blocked (low power mode, data saver); the play/pause
+  // events on the element are the source of truth for the control's label.
+  const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
@@ -38,6 +40,8 @@ export default function VideoBlock({ src, poster, label, className = '' }) {
         loop
         playsInline
         aria-label={label}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
       />
       <button type="button" className="video-block__pause" onClick={toggle}
         aria-label={playing ? 'Pause video' : 'Play video'}>

@@ -1,7 +1,7 @@
 import '../styles/order.css';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { MENU, MENU_CATEGORIES, PLAN_RULE, PHONE, PHONE_HREF } from '../data/menu.js';
+import { MENU, MENU_CATEGORIES, PLAN_RULE, PHONE, PHONE_HREF, depositOf, fmtUSD } from '../data/menu.js';
 import { useCart } from '../context/CartContext.jsx';
 import PriceLine from '../components/PriceLine.jsx';
 import CategoryTabs from '../components/order/CategoryTabs.jsx';
@@ -10,6 +10,7 @@ import ShipsNationwide from '../components/order/ShipsNationwide.jsx';
 import CartPanel from '../components/order/CartPanel.jsx';
 import {
   createDepositSession, readPendingDeposit, clearPendingDeposit, savePendingDeposit,
+  clearSubmittedOrder,
 } from '../lib/checkout.js';
 
 const CART_KEY = '202bbq.cart';
@@ -28,6 +29,9 @@ export default function Order() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [banner, setBanner] = useState(null); // 'success' | 'cancel'
   const [retryStatus, setRetryStatus] = useState('');
+  // A legacy session held back for disclosure: the button becomes
+  // "Pay the $20 hold" and the next click redirects.
+  const [retrySession, setRetrySession] = useState(null);
   const bannerRef = useRef(null);
   const booted = useRef(false);
   const retryBusy = useRef(false);
@@ -41,6 +45,7 @@ export default function Order() {
     if (flag === 'success') {
       clearCart();
       clearPendingDeposit();
+      clearSubmittedOrder();
       try { sessionStorage.removeItem(CART_KEY); } catch { /* private mode */ }
       setBanner('success');
     } else {
@@ -53,6 +58,7 @@ export default function Order() {
               addToCart(en.item, en.size, {
                 qty: en.qty, type: en.type, flavor: en.flavor,
                 stripeLink: en.stripeLink, price: en.price,
+                silent: true, // rehydration is not a new add; skip GA
               });
             }
           }
@@ -74,11 +80,22 @@ export default function Order() {
   }, [banner]);
 
   async function retryDeposit() {
+    // Second click on a disclosed legacy session: redirect to the $20 hold.
+    if (retrySession) {
+      savePendingDeposit({
+        subtotal: retrySession.subtotal,
+        email: retrySession.email,
+        orderRef: retrySession.orderRef,
+      });
+      window.location.assign(retrySession.url);
+      return;
+    }
     if (retryBusy.current) return;
     retryBusy.current = true;
     setRetryStatus('Opening secure payment…');
     const pending = readPendingDeposit();
-    const subtotal = pending?.subtotal ?? cartTotal;
+    // Cart edits made after the cancel win over the stashed subtotal.
+    const subtotal = cartTotal > 0 ? cartTotal : pending?.subtotal ?? 0;
     if (!subtotal) {
       setRetryStatus(
         <>We couldn't find that order here. Call <a href={PHONE_HREF}>{PHONE}</a> and we'll sort it out.</>
@@ -86,14 +103,25 @@ export default function Order() {
       retryBusy.current = false;
       return;
     }
+    const email = pending?.email ?? '';
     const session = await createDepositSession({
       subtotal,
       orderRef: pending?.orderRef ?? undefined,
-      email: pending?.email ?? '',
+      email,
     });
-    if (session.url) {
-      savePendingDeposit({ subtotal, email: pending?.email ?? '', orderRef: session.orderRef });
+    if (session.mode === 'worker' && session.url) {
+      savePendingDeposit({ subtotal, email, orderRef: session.orderRef });
       window.location.assign(session.url);
+      return;
+    }
+    if (session.mode === 'legacy' && session.url) {
+      // Don't redirect yet: say what the $20 hold is first.
+      savePendingDeposit({ subtotal, email, orderRef: session.orderRef });
+      setRetrySession({ ...session, subtotal, email });
+      setRetryStatus(
+        `Deposit: ${fmtUSD(depositOf(subtotal))}. Pay the $20 hold now and we'll collect the rest when we confirm.`
+      );
+      retryBusy.current = false;
       return;
     }
     setRetryStatus(
@@ -101,6 +129,9 @@ export default function Order() {
     );
     retryBusy.current = false;
   }
+
+  // Fresh session or another device: nothing to retry against.
+  const cancelOrphan = banner === 'cancel' && cartCount === 0 && !readPendingDeposit();
 
   return (
     <div className="order-page">
@@ -119,12 +150,28 @@ export default function Order() {
       {banner === 'cancel' && (
         <div className="order-banner order-banner--warn" role="alert" tabIndex={-1} ref={bannerRef}>
           <div className="wrap">
-            <p className="order-banner__title">Deposit not completed. Your order isn't locked in yet.</p>
-            <p className="order-banner__body">Your trays are still in the cart. Pay the deposit to lock them in.</p>
-            <button type="button" className="btn btn--primary" onClick={retryDeposit}>
-              Pay deposit
-            </button>
-            <p className="order-status" role="status">{retryStatus}</p>
+            {cancelOrphan ? (
+              <>
+                <p className="order-banner__title">Deposit not completed.</p>
+                <p className="order-banner__body">
+                  We couldn't find that order on this device. Call <a href={PHONE_HREF}>{PHONE}</a> and
+                  we'll sort it out.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="order-banner__title">Deposit not completed. Your order isn't locked in yet.</p>
+                <p className="order-banner__body">
+                  {cartCount > 0
+                    ? 'Your trays are still in the cart. Pay the deposit to lock them in.'
+                    : 'Pay the deposit to lock in your order.'}
+                </p>
+                <button type="button" className="btn btn--primary" onClick={retryDeposit}>
+                  {retrySession ? 'Pay the $20 hold' : 'Pay deposit'}
+                </button>
+                <p className="order-status" role="status">{retryStatus}</p>
+              </>
+            )}
           </div>
         </div>
       )}

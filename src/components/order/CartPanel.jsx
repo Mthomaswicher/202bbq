@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
-import { depositOf, fmtUSD, PLAN_RULE } from '../../data/menu.js';
+import { depositOf, fmtUSD, PLAN_RULE, SERVES } from '../../data/menu.js';
 import { track } from '../../lib/analytics.js';
 import PriceLine from '../PriceLine.jsx';
 import Checkout from './Checkout.jsx';
@@ -35,19 +35,40 @@ export default function CartPanel() {
   const [mode, setMode] = useState('cart'); // 'cart' | 'checkout'
   const isMobile = useMediaQuery('(max-width: 1020px)');
   const headingRef = useRef(null);
+  const panelRef = useRef(null);
   const beganCheckout = useRef(false);
   const wasOpen = useRef(false);
 
   const entries = Object.entries(cart);
   const empty = cartCount === 0;
 
-  // Mobile sheet behavior: focus, scroll lock, Escape. On desktop the panel
-  // is already on screen, so an "open cart" just focuses it.
+  // Mobile sheet behavior: focus, scroll lock, Escape, and a Tab trap so the
+  // dialog earns its aria-modal — without it, Tab walks the obscured page
+  // behind the sheet. On desktop the panel is already on screen, so an
+  // "open cart" just focuses it.
   useEffect(() => {
     if (cartOpen && isMobile) {
       headingRef.current?.focus();
       document.body.style.overflow = 'hidden';
-      const onKey = e => { if (e.key === 'Escape') closeCart(); };
+      const onKey = e => {
+        if (e.key === 'Escape') { closeCart(); return; }
+        if (e.key !== 'Tab') return;
+        const root = panelRef.current;
+        if (!root) return;
+        const focusables = Array.from(root.querySelectorAll(
+          'a[href], button, input, select, textarea, [tabindex]'
+        )).filter(el => !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        const inside = root.contains(active);
+        if (e.shiftKey) {
+          if (!inside || active === first) { e.preventDefault(); last.focus(); }
+        } else if (!inside || active === last) {
+          e.preventDefault(); first.focus();
+        }
+      };
       window.addEventListener('keydown', onKey);
       return () => {
         document.body.style.overflow = '';
@@ -102,6 +123,7 @@ export default function CartPanel() {
 
   return (
     <aside
+      ref={panelRef}
       className={`order-panel${cartOpen ? ' order-panel--open' : ''}`}
       aria-label="Your order"
       role={dialog ? 'dialog' : undefined}
@@ -188,7 +210,12 @@ export default function CartPanel() {
                           </button>
                         </div>
                         {typeof en.price === 'number' && (
-                          <PriceLine as="span" amount={en.price * en.qty} deposit />
+                          <PriceLine
+                            as="span"
+                            amount={en.price * en.qty}
+                            serves={en.size === 'full' ? SERVES.full : en.size === 'half' ? SERVES.half : en.item.serves}
+                            deposit
+                          />
                         )}
                       </div>
                     </li>
