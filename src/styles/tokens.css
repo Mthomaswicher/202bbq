@@ -1,0 +1,190 @@
+/* 202BBQ design tokens — the law lives in DESIGN.md. Every value here traces to it. */
+
+@layer tokens, base, components;
+
+@layer tokens {
+  :root {
+    /* Dark shell (marketing) */
+    --bg-dark: #0B0906;
+    --surface-dark: #171310;
+    --ink-dark: #F5F0EB;
+    --muted-dark: #B8AFA4;
+    --ember: #E85D04;          /* display 40px+, icons, rules, button fills only */
+    --orange-text: #F48C06;    /* headlines 24px+ on dark */
+    --orange-small: #FAA307;   /* small bold orange, focus ring on dark */
+
+    /* Light ordering surfaces */
+    --bg-light: #FFF8F0;
+    --surface-light: #FFFFFF;
+    --ink: #1F1300;
+    --muted: #5A5248;
+    --orange-link: #B34700;    /* orange text/links on light */
+    --flag-red: #E81B39;       /* flag devices only, light surfaces only */
+
+    /* Type */
+    --font-display: 'Alfa Slab One', 'Georgia', serif;
+    --font-body: 'Source Serif 4 Variable', 'Source Serif 4', 'Georgia', serif;
+    --text-base: 1.125rem;       /* 18px ordering */
+    --text-sm: 0.9375rem;        /* 15px, labels only */
+    --leading: 1.6;
+
+    /* Scale 1.25 */
+    --text-lg: 1.375rem;
+    --text-xl: 1.75rem;
+    --text-2xl: 2.1875rem;
+    --text-3xl: 2.75rem;
+    --text-hero: clamp(2.75rem, 8vw, 6.5rem);
+
+    /* Space — 8pt grid */
+    --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px;
+    --s-5: 32px; --s-6: 48px; --s-7: 64px; --s-8: 96px; --s-9: 160px;
+
+    /* Flag stack fractions (DC Code §1-151): 3:2:1:2:2 of the hoist */
+    --flag-unit: 8px; /* 1/10 hoist at footer scale */
+
+    /* Surface */
+    --radius: 8px;
+    --shadow-1: 0 2px 12px rgb(31 19 0 / 0.08);
+
+    /* Motion */
+    --dur: 180ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--leading);
+    color: var(--ink);
+    background: var(--bg-light);
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { max-width: 100%; display: block; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.05; margin: 0; }
+  p { margin: 0 0 var(--s-3); max-width: 68ch; }
+  a { color: var(--orange-link); text-underline-offset: 3px; }
+
+  /* Surface polarity — sections opt in */
+  .surface-dark {
+    background: var(--bg-dark);
+    color: var(--ink-dark);
+    font-weight: 500; /* light-on-dark optically thins strokes */
+  }
+  .surface-dark a { color: var(--orange-small); }
+  .surface-dark p { color: var(--ink-dark); }
+
+  /* Focus — 3px, offset, per-surface color (WCAG 2.4.13-friendly) */
+  :focus-visible { outline: 3px solid var(--orange-link); outline-offset: 2px; border-radius: 2px; }
+  .surface-dark :focus-visible { outline-color: var(--orange-small); }
+
+  .skip-link {
+    position: absolute; left: -9999px; top: 0; z-index: 100;
+    background: var(--ink); color: var(--bg-light);
+    padding: var(--s-3) var(--s-4); font-size: var(--text-base);
+  }
+  .skip-link:focus { left: 0; }
+
+  @media (max-width: 640px) {
+    :root { --text-3xl: 2.1875rem; }
+  }
+}
+
+@layer components {
+  /* ---- Flag devices (the committed move) ---- */
+
+  /* The DC flag divider, one to one per DC Code §1-151: hoist split 3:2:1:2:2
+     (chief with three stars / bar / gap / bar / base), stars 2/10 of hoist,
+     equidistant in the fly. Drawn as a mask so the device takes the surface's
+     flag color: flag red on light, ember on dark. */
+  .flag-divider {
+    border: 0; margin: 0; padding: 0;
+    width: calc(var(--flag-unit) * 24); height: calc(var(--flag-unit) * 12);
+    background: var(--flag-red);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cdefs%3E%3Cpolygon id='s' points='0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09'/%3E%3C/defs%3E%3Cg fill='black'%3E%3Crect y='30' width='200' height='20'/%3E%3Crect y='60' width='200' height='20'/%3E%3Cuse href='%23s' x='50' y='15'/%3E%3Cuse href='%23s' x='100' y='15'/%3E%3Cuse href='%23s' x='150' y='15'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cdefs%3E%3Cpolygon id='s' points='0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09'/%3E%3C/defs%3E%3Cg fill='black'%3E%3Crect y='30' width='200' height='20'/%3E%3Crect y='60' width='200' height='20'/%3E%3Cuse href='%23s' x='50' y='15'/%3E%3Cuse href='%23s' x='100' y='15'/%3E%3Cuse href='%23s' x='150' y='15'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+  }
+  .surface-dark .flag-divider { background: var(--ember); }
+  .flag-divider--full { width: 100%; }
+
+  /* Star bullet & section break */
+  .star-list { list-style: none; padding: 0; margin: 0 0 var(--s-3); }
+  .star-list li { position: relative; padding-left: 1.5em; margin-bottom: var(--s-2); }
+  .star-list li::before { content: '★'; position: absolute; left: 0; color: var(--flag-red); }
+  .surface-dark .star-list li::before { color: var(--ember); }
+  .three-stars {
+    display: flex; gap: var(--s-4); justify-content: center;
+    color: var(--flag-red); font-size: var(--text-lg); letter-spacing: 0;
+  }
+  .surface-dark .three-stars { color: var(--ember); }
+  .three-stars::before, .three-stars::after { content: '★'; }
+  .three-stars > span::before { content: '★'; }
+
+  /* Footer stack: 3:2:1:2:2 bands are laid out by the Footer component using --flag-unit */
+
+  /* ---- Buttons — 48px min height, dark label on orange fill ---- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+    min-height: 48px; padding: 0 var(--s-4);
+    font-family: var(--font-body); font-size: var(--text-base); font-weight: 600;
+    border: 0; border-radius: var(--radius); cursor: pointer;
+    text-decoration: none;
+    transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn--primary { background: var(--ember); color: var(--ink); }
+  .btn--primary:hover { background: var(--orange-text); }
+  .btn--secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px currentColor; }
+  .surface-dark .btn--secondary { color: var(--ink-dark); }
+  .btn--quiet { background: transparent; color: var(--orange-link); text-decoration: underline; text-underline-offset: 3px; }
+  .surface-dark .btn--quiet { color: var(--orange-small); }
+  .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+
+  /* ---- Cards — borderless, whitespace + shade shift + one soft elevation ---- */
+  .card { background: var(--surface-light); border-radius: var(--radius); box-shadow: var(--shadow-1); }
+  .surface-dark .card { background: var(--surface-dark); box-shadow: none; }
+
+  /* ---- Price line: no naked prices, ever ---- */
+  .price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
+  .price-line__amount { font-family: var(--font-display); font-size: var(--text-xl); }
+  .price-line__meta { color: var(--muted); font-size: var(--text-base); }
+  .surface-dark .price-line__meta { color: var(--muted-dark); }
+
+  /* ---- Forms — GOV.UK register ---- */
+  .field { margin-bottom: var(--s-4); }
+  .field__label { display: block; font-weight: 600; margin-bottom: var(--s-1); }
+  .field__hint { color: var(--muted); font-size: var(--text-base); margin-bottom: var(--s-2); }
+  .field__input, .field__select, .field__textarea {
+    width: 100%; min-height: 48px; padding: var(--s-2) var(--s-3);
+    font: inherit; color: var(--ink);
+    background: var(--surface-light);
+    border: 2px solid var(--ink); border-radius: var(--radius);
+  }
+  .field__textarea { min-height: 120px; }
+  .field--error .field__input, .field--error .field__select, .field--error .field__textarea { border-color: var(--flag-red); }
+  .field__error { color: #C21807; font-weight: 600; margin-bottom: var(--s-2); }
+  /* All text boxes span the full width of their container (client rule). .field--narrow intentionally no-ops. */
+  .error-summary {
+    border-left: 6px solid var(--flag-red);
+    background: var(--surface-light); box-shadow: var(--shadow-1);
+    padding: var(--s-4); margin-bottom: var(--s-5); border-radius: var(--radius);
+  }
+  .error-summary h2 { font-family: var(--font-body); font-weight: 700; font-size: var(--text-lg); margin-bottom: var(--s-2); }
+
+  /* Radio/checkbox cards — 48px targets */
+  .choice { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3); border-radius: var(--radius); }
+  .choice input { width: 24px; height: 24px; margin-top: 2px; accent-color: var(--orange-link); flex: none; }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+}

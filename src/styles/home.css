@@ -1,0 +1,237 @@
+/* Home page — dark marketing shell. Tokens only; the law lives in DESIGN.md. */
+
+/* ---- Hero ---- */
+.home-hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.home-hero .home-hero__video { position: absolute; inset: 0; }
+.home-hero__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  /* DESIGN.md motion spec, verified against the footage's lightest frames */
+  background: linear-gradient(180deg, rgb(11 9 6 / 0.2), rgb(11 9 6 / 0.75));
+}
+.home-hero__content {
+  position: relative; z-index: 2; width: 100%;
+  padding-block: var(--s-8) var(--s-7);
+}
+.home-hero__title { font-size: var(--text-hero); max-width: 12ch; }
+.home-hero__title-ember { display: block; color: var(--ember); }
+.home-hero__sub {
+  font-size: 1.1875rem; /* 19px */
+  max-width: 44ch;
+  margin: var(--s-4) 0 0;
+}
+.home-hero__ctas {
+  display: flex; flex-wrap: wrap; gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+.home-hero__fact {
+  margin: var(--s-4) 0 0;
+  color: var(--muted-dark);
+  max-width: 40ch;
+}
+
+/* ---- Authority strip ---- */
+.home-authority { text-align: center; }
+.home-authority__quote { margin: 0 auto; }
+.home-authority__quote p {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  max-width: 24ch;
+  margin: 0 auto var(--s-3);
+}
+.home-authority__cite { color: var(--muted-dark); font-style: normal; }
+.home-authority .three-stars { margin-block: var(--s-5); }
+.home-authority__facts {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: var(--s-2) var(--s-3);
+  font-weight: 600;
+  max-width: none;
+  margin: 0;
+}
+.home-authority__star { color: var(--ember); }
+
+/* ---- The week ---- */
+.home-week .wrap { text-align: center; }
+.home-week__sentence {
+  /* clamp floor 2.5rem = 40px keeps the ember clause legal at every viewport */
+  font-size: clamp(2.5rem, 7vw, 5.25rem);
+  line-height: 1.08;
+}
+.home-week__line { display: block; }
+.home-week__line--ember { color: var(--ember); }
+.home-week__link { margin-top: var(--s-5); }
+
+/* ---- Menu preview ---- */
+.home-menu__title { font-size: var(--text-3xl); margin-bottom: var(--s-2); }
+.home-menu__note { color: var(--muted); margin-bottom: var(--s-6); }
+.home-menu__grid {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.home-menu__card {
+  display: block; height: 100%;
+  color: inherit; text-decoration: none;
+  overflow: hidden;
+}
+.home-menu__card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.home-menu__body { padding: var(--s-3) var(--s-4) var(--s-4); }
+.home-menu__body h3 { font-size: var(--text-lg); margin-bottom: var(--s-2); }
+.home-menu__card:hover h3 { color: var(--orange-link); }
+.home-menu__body .price-line__amount { font-size: var(--text-lg); }
+.home-menu__all { width: 100%; margin-top: var(--s-6); }
+
+/* ---- Built in DC ---- */
+.home-story__grid {
+  display: grid; grid-template-columns: 1fr 1.1fr;
+  gap: var(--s-7); align-items: center;
+}
+.home-story .home-story__video {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--radius); overflow: hidden;
+}
+.home-story h2 { font-size: var(--text-3xl); margin-bottom: var(--s-4); }
+.home-story .star-list { margin-block: var(--s-4); }
+.home-story__ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
+
+/* ---- Ships nationwide ---- */
+.home-oxtails__grid {
+  display: grid; grid-template-columns: 1fr 1.1fr;
+  gap: var(--s-7); align-items: center;
+}
+.home-oxtails .home-oxtails__video {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--radius); overflow: hidden;
+}
+.home-oxtails h2 { font-size: var(--text-3xl); margin-bottom: var(--s-4); }
+.home-oxtails__label { font-weight: 700; margin-bottom: var(--s-2); }
+.home-oxtails__packs {
+  list-style: none; padding: 0;
+  margin: var(--s-4) 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3);
+}
+.home-oxtails__pack { padding: var(--s-4); }
+.home-oxtails__pack-name {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+  font-weight: 700; margin-bottom: var(--s-1);
+}
+.home-oxtails__note { color: var(--muted); }
+
+/* Chip — outline only, so flag red stays inside flag devices */
+.home-chip {
+  display: inline-flex; align-items: center;
+  min-height: 28px; padding: 0 var(--s-3);
+  border-radius: 999px;
+  font-size: var(--text-sm); font-weight: 700;
+  color: var(--orange-link);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.surface-dark .home-chip { color: var(--orange-small); }
+
+/* ---- Reviews ---- */
+.home-divider { margin: 0 auto var(--s-6); }
+.home-reviews h2 { font-size: var(--text-3xl); text-align: center; margin-bottom: var(--s-2); }
+.home-reviews__agg { text-align: center; color: var(--muted); max-width: none; margin: 0 0 var(--s-6); }
+.home-reviews__agg-star { color: var(--flag-red); }
+.home-reviews__grid {
+  list-style: none; padding: 0; margin: 0 0 var(--s-6);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.home-reviews__card { margin: 0; padding: var(--s-4); }
+.home-reviews__stars { color: var(--flag-red); letter-spacing: 2px; margin-bottom: var(--s-2); }
+.home-reviews__card blockquote { margin: 0 0 var(--s-3); }
+.home-reviews__card blockquote p { margin: 0; }
+.home-reviews__card figcaption { color: var(--muted); }
+.home-reviews__leave { max-width: 680px; margin: 0 auto; padding: 0 var(--s-4); }
+.home-reviews__leave summary {
+  min-height: 48px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding-block: var(--s-2);
+  font-weight: 700; cursor: pointer;
+  list-style: none;
+}
+.home-reviews__leave summary::-webkit-details-marker { display: none; }
+.home-reviews__leave summary::after { content: '+'; font-size: var(--text-xl); line-height: 1; }
+.home-reviews__leave[open] summary::after { content: '\2212'; }
+.home-reviews__form { padding-block: var(--s-2) var(--s-4); }
+.home-reviews__status { padding-block: var(--s-2) var(--s-4); }
+.home-reviews__status p { max-width: none; }
+.home-reviews__status .error-summary { margin-bottom: var(--s-2); }
+
+/* ---- Events preview ---- */
+.home-events h2 { font-size: var(--text-3xl); margin-bottom: var(--s-5); }
+.home-events__grid {
+  list-style: none; padding: 0; margin: 0 0 var(--s-5);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.home-events__card { padding: var(--s-4); }
+.home-events__card h3 { font-size: var(--text-xl); margin: var(--s-3) 0 var(--s-2); }
+.home-events__date { font-weight: 600; margin-bottom: var(--s-1); }
+.home-events__loc { color: var(--muted-dark); margin: 0; }
+.home-events__empty { color: var(--muted-dark); margin-bottom: var(--s-5); }
+
+/* ---- FAQ ---- */
+.home-faq__inner { max-width: 760px; margin: 0 auto; }
+.home-faq h2 { font-size: var(--text-3xl); margin-bottom: var(--s-5); }
+.home-faq__item { padding: 0 var(--s-4); margin-bottom: var(--s-3); }
+.home-faq__item summary {
+  min-height: 48px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding-block: var(--s-2);
+  font-weight: 600; cursor: pointer;
+  list-style: none;
+}
+.home-faq__item summary::-webkit-details-marker { display: none; }
+.home-faq__item summary::after { content: '+'; font-size: var(--text-xl); line-height: 1; flex: none; }
+.home-faq__item[open] summary::after { content: '\2212'; }
+.home-faq__item p { padding-bottom: var(--s-4); margin: 0; }
+
+/* ---- Responsive ---- */
+@media (max-width: 960px) {
+  .home-menu__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-story__grid, .home-oxtails__grid { grid-template-columns: 1fr; gap: var(--s-5); }
+  .home-reviews__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .home-events__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .home-menu__grid { grid-template-columns: 1fr; }
+  .home-oxtails__packs { grid-template-columns: 1fr; }
+  .home-hero__content { padding-block: var(--s-7) var(--s-6); }
+}
+
+/* ---- Cherry blossoms over the Built in DC section (client request) ---- */
+.home-story { position: relative; }
+.home-story .wrap { position: relative; z-index: 2; }
+.blossoms-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.blossoms-layer--subtle { opacity: 0.6; }
+.blossom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate3d(-200px, -200px, 0);
+  will-change: transform;
+  filter: drop-shadow(0 3px 8px rgb(231 134 155 / 0.25));
+  transition: opacity 500ms ease;
+}
+.blossom svg { width: 100%; height: 100%; display: block; }
+.blossom--spawn { animation: blossom-spawn-fade 1800ms ease 5200ms forwards; }
+@keyframes blossom-spawn-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .blossom--spawn { animation: none; }
+}

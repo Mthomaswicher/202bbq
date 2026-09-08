@@ -1,0 +1,144 @@
+/* Catering page — light polarity throughout (DESIGN.md: forms convert on cream).
+   GOV.UK form register; flag devices carry the section breaks. */
+
+/* ---- Header block: intro left, single authority quote right ---- */
+.catering-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: start;
+}
+.catering-hero h1 {
+  font-size: var(--text-3xl);
+  margin-bottom: var(--s-4);
+  max-width: 16ch;
+}
+.catering-hero__sub {
+  font-size: var(--text-lg);
+  max-width: 46ch;
+}
+.catering-hero__phone { font-weight: 600; }
+
+.catering-quote {
+  margin: 0;
+  padding: var(--s-5);
+}
+.catering-quote__stars {
+  color: var(--flag-red);
+  font-size: var(--text-lg);
+  letter-spacing: 0.18em;
+  margin: 0 0 var(--s-2);
+}
+.catering-quote blockquote {
+  margin: 0 0 var(--s-3);
+  font-style: italic;
+}
+.catering-quote blockquote p { margin: 0; }
+.catering-quote figcaption { color: var(--muted); }
+
+@media (max-width: 860px) {
+  .catering-hero { grid-template-columns: 1fr; gap: var(--s-5); }
+}
+
+/* ---- What we do: middle card leads, resisting the identical triptych ---- */
+.catering-services {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: var(--s-4);
+  align-items: stretch;
+  margin-top: var(--s-5);
+}
+.catering-service-card { padding: var(--s-4); }
+.catering-service-card h3 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--s-2);
+}
+.catering-service-card p { color: var(--muted); margin: 0; }
+.catering-service-card--lead { padding: var(--s-5); }
+.catering-service-card--lead h3 { font-size: var(--text-xl); }
+.catering-service-card__star {
+  display: block;
+  color: var(--flag-red);
+  margin-bottom: var(--s-2);
+}
+@media (max-width: 860px) {
+  .catering-services { grid-template-columns: 1fr; }
+  .catering-service-card--lead { padding: var(--s-4); }
+}
+
+/* ---- The form ---- */
+.catering-form,
+.catering-form-intro { max-width: 680px; }
+.catering-form { margin-top: var(--s-5); }
+.catering-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--s-4);
+}
+@media (max-width: 640px) {
+  .catering-form__row { grid-template-columns: 1fr; }
+}
+.catering-field--date .field__input { max-width: none; } /* full-width per client rule */
+.catering-field--budget .field__select { max-width: 320px; }
+
+/* Radio group, GOV.UK pattern: legend as label, error inside the fieldset,
+   thick red left rule when the group errors */
+.catering-fieldset {
+  border: 0;
+  margin: 0 0 var(--s-4);
+  padding: 0;
+  min-width: 0;
+}
+.catering-fieldset legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: var(--s-1);
+}
+.catering-fieldset--error {
+  border-left: 6px solid var(--flag-red);
+  padding-left: var(--s-3);
+}
+.catering-choices { display: grid; gap: var(--s-2); }
+.catering-choices .choice {
+  background: var(--surface-light);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+}
+.catering-choices .choice:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--orange-link), var(--shadow-1);
+}
+.catering-choice__name { display: block; font-weight: 600; }
+.catering-choice__hint { display: block; color: var(--muted); }
+
+.catering-submit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.catering-sending { font-weight: 600; color: var(--muted); margin: 0; }
+
+/* Success confirmation */
+.catering-success {
+  max-width: 680px;
+  padding: var(--s-5);
+}
+.catering-success h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--s-3);
+}
+.catering-success p:last-child { margin-bottom: 0; }
+
+/* ---- Closing strip ---- */
+.catering-close__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.catering-close h2 {
+  font-size: var(--text-2xl);
+  color: var(--orange-text);
+  margin: 0;
+}

@@ -1,0 +1,105 @@
+/* Events page — dark marketing surface. Every value traces to tokens.css / DESIGN.md. */
+
+/* ---- Hero ---- */
+.events-hero { padding-top: var(--s-8); padding-bottom: var(--s-6); }
+.events-hero h1 {
+  font-size: var(--text-3xl);
+  color: var(--orange-text); /* headlines 24px+ on dark */
+  margin-bottom: var(--s-3);
+}
+.events-hero__sub { font-size: var(--text-lg); color: var(--muted-dark); margin: 0; max-width: 55ch; }
+
+/* ---- Main tab region ---- */
+.events-main { padding-top: var(--s-6); padding-bottom: var(--s-8); }
+
+/* ---- Tabs (WAI-ARIA tabs pattern, 48px targets) ---- */
+.events-tabs { display: flex; gap: var(--s-2); margin-bottom: var(--s-5); }
+.events-tab {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 var(--s-4);
+  background: none; border: 0; cursor: pointer;
+  font-family: inherit; font-size: var(--text-lg); font-weight: 600;
+  color: var(--muted-dark);
+}
+.events-tab:hover { color: var(--ink-dark); }
+.events-tab[aria-selected='true'] {
+  color: var(--ink-dark);
+  box-shadow: inset 0 -4px 0 var(--ember); /* mirrors the header's active-link rule */
+}
+
+/* ---- Right Proper collab banner ---- */
+.events-banner {
+  display: flex; align-items: center; gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-4);
+}
+.events-banner .flag-divider { flex: none; }
+.events-banner p { margin: 0; max-width: none; }
+@media (max-width: 560px) {
+  .events-banner { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---- Card grid ---- */
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--s-4);
+}
+
+.events-card {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-5);
+}
+.events-card__title { font-size: var(--text-xl); margin-top: var(--s-1); }
+.events-card__date { font-weight: 600; margin: 0; }
+.events-card__star { color: var(--ember); margin-right: var(--s-1); }
+.events-card__where { color: var(--muted-dark); margin: 0; }
+.events-card__cta { margin-top: auto; }
+.events-card__desc { margin-bottom: var(--s-2); }
+
+/* Standing (recurring) card reads as always-on: full row */
+@media (min-width: 720px) {
+  .events-card--standing { grid-column: 1 / -1; }
+}
+
+/* Past cards: same anatomy, decorative intensity turned down (opacity only) */
+.events-card--past .events-card__star,
+.events-card--past .events-chip { opacity: 0.55; }
+.events-card--past .events-card__desc { color: var(--muted-dark); }
+
+/* ---- Badge chips (999px per DESIGN.md; ember fill carries dark ink only) ---- */
+.events-chip {
+  display: inline-flex; align-items: center;
+  min-height: 28px; padding: 2px var(--s-3);
+  border-radius: 999px;
+  font-size: var(--text-sm); font-weight: 600;
+  color: var(--ink-dark);
+  box-shadow: inset 0 0 0 2px var(--muted-dark);
+}
+.events-chip--competition {
+  background: var(--ember);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+/* ---- Empty state ---- */
+.events-empty {
+  grid-column: 1 / -1;
+  padding: var(--s-6) var(--s-5);
+  display: grid; gap: var(--s-3); justify-items: center;
+  text-align: center;
+}
+.events-empty p { margin: 0; max-width: 45ch; }
+
+/* ---- Section break ---- */
+.events-break { padding-block: var(--s-2); }
+
+/* ---- Bottom strip (light) ---- */
+.events-cta { text-align: center; }
+.events-cta h2 { font-size: var(--text-2xl); margin-bottom: var(--s-3); }
+.events-cta p { margin: 0 auto var(--s-4); max-width: 45ch; }
+.events-cta__actions {
+  display: flex; flex-wrap: wrap; gap: var(--s-3);
+  justify-content: center; align-items: center;
+}
