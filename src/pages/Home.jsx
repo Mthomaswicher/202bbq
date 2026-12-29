@@ -9,6 +9,7 @@ import PriceLine from '../components/PriceLine.jsx';
 import VideoBlock from '../components/VideoBlock.jsx';
 import { resolveEndpoint, submitToFormspree } from '../lib/formspree.js';
 import CherryBlossoms from '../components/CherryBlossoms.jsx';
+import { TEMPORARILY_CLOSED } from '../data/status.js';
 
 const PREVIEW_IDS = ['brisket', 'ox-tails', 'pork-ribs', 'pulled-pork'];
 const ALL_ITEMS = Object.values(MENU).flat();
@@ -177,15 +178,31 @@ export default function Home() {
             Smoked overnight.
             <span className="home-hero__title-ember">Gone by Sunday.</span>
           </h1>
-          <p className="home-hero__sub">
-            Small-batch barbecue, born in DC. Order Monday through Thursday for
-            pickup or delivery Friday through Sunday, across the DMV.
-          </p>
-          <div className="home-hero__ctas">
-            <Link to="/order" className="btn btn--primary">Order Now</Link>
-            <Link to="/catering" className="btn btn--secondary">Plan Catering</Link>
-          </div>
-          <p className="home-hero__fact">Orders close Thursday night. Delivery runs Friday through Sunday.</p>
+          {TEMPORARILY_CLOSED ? (
+            <>
+              <p className="home-hero__sub">
+                Small-batch barbecue, born in DC. We&apos;re temporarily closed and
+                aren&apos;t taking orders or catering requests right now.
+              </p>
+              <div className="home-hero__ctas">
+                <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="btn btn--primary">Follow @202_bbq for updates</a>
+                <a href={PHONE_HREF} className="btn btn--secondary">Call {PHONE}</a>
+              </div>
+              <p className="home-hero__fact">We&apos;ll post on Instagram the day the smoker&apos;s back on.</p>
+            </>
+          ) : (
+            <>
+              <p className="home-hero__sub">
+                Small-batch barbecue, born in DC. Order Monday through Thursday for
+                pickup or delivery Friday through Sunday, across the DMV.
+              </p>
+              <div className="home-hero__ctas">
+                <Link to="/order" className="btn btn--primary">Order Now</Link>
+                <Link to="/catering" className="btn btn--secondary">Plan Catering</Link>
+              </div>
+              <p className="home-hero__fact">Orders close Thursday night. Delivery runs Friday through Sunday.</p>
+            </>
+          )}
         </div>
       </section>
 
@@ -211,6 +228,7 @@ export default function Home() {
       </section>
 
       {/* 3 — The week */}
+      {!TEMPORARILY_CLOSED && (
       <section className="surface-dark section--roomy home-week">
         <div className="wrap">
           <h2 className="home-week__sentence">
@@ -223,27 +241,44 @@ export default function Home() {
           </p>
         </div>
       </section>
+      )}
 
       {/* 4 — Menu preview */}
       <section className="section home-menu">
         <div className="wrap">
           <p className="eyebrow">The menu</p>
           <h2 className="home-menu__title">Trays that feed the whole block.</h2>
-          <p className="home-menu__note">A 50% deposit holds your tray. The rest settles at pickup or delivery.</p>
+          <p className="home-menu__note">
+            {TEMPORARILY_CLOSED
+              ? 'Ordering is paused while we’re temporarily closed.'
+              : 'A 50% deposit holds your tray. The rest settles at pickup or delivery.'}
+          </p>
           <ul className="home-menu__grid">
             {PREVIEW_ITEMS.map(item => (
               <li key={item.id}>
-                <Link to="/order" className="card home-menu__card">
-                  <img src={item.photo} alt="" loading="lazy" />
-                  <div className="home-menu__body">
-                    <h3>{item.name}</h3>
-                    <PriceLine amount={item.full} serves={SERVES.full} deposit />
+                {TEMPORARILY_CLOSED ? (
+                  <div className="card home-menu__card">
+                    <img src={item.photo} alt="" loading="lazy" />
+                    <div className="home-menu__body">
+                      <h3>{item.name}</h3>
+                      <PriceLine amount={item.full} serves={SERVES.full} />
+                    </div>
                   </div>
-                </Link>
+                ) : (
+                  <Link to="/order" className="card home-menu__card">
+                    <img src={item.photo} alt="" loading="lazy" />
+                    <div className="home-menu__body">
+                      <h3>{item.name}</h3>
+                      <PriceLine amount={item.full} serves={SERVES.full} deposit />
+                    </div>
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
-          <Link to="/order" className="btn btn--secondary home-menu__all">See the whole menu &amp; order</Link>
+          {!TEMPORARILY_CLOSED && (
+            <Link to="/order" className="btn btn--secondary home-menu__all">See the whole menu &amp; order</Link>
+          )}
         </div>
       </section>
 
@@ -312,8 +347,14 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <p className="home-oxtails__note">Packs are paid in full when you order and ship anywhere in the US.</p>
-            <Link to="/order#oxtails" className="btn btn--primary">Order Oxtails</Link>
+            {TEMPORARILY_CLOSED ? (
+              <p className="home-oxtails__note">Shipping is paused while we&apos;re temporarily closed.</p>
+            ) : (
+              <>
+                <p className="home-oxtails__note">Packs are paid in full when you order and ship anywhere in the US.</p>
+                <Link to="/order#oxtails" className="btn btn--primary">Order Oxtails</Link>
+              </>
+            )}
           </div>
         </div>
       </section>

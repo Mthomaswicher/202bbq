@@ -13,6 +13,9 @@ import {
   clearSubmittedOrder,
 } from '../lib/checkout.js';
 
+import { TEMPORARILY_CLOSED } from '../data/status.js';
+import ClosedNotice from '../components/ClosedNotice.jsx';
+
 const CART_KEY = '202bbq.cart';
 
 // Truthful and calm: the window is a fact of the smoker schedule, not urgency.
@@ -25,6 +28,20 @@ function statusChip() {
 }
 
 export default function Order() {
+  if (TEMPORARILY_CLOSED) {
+    return (
+      <ClosedNotice heading="Ordering is paused">
+        <p>
+          We&apos;re temporarily closed, so we aren&apos;t taking weekend tray
+          orders or shipping Oxtail Softballs right now. No deposits are being taken.
+        </p>
+      </ClosedNotice>
+    );
+  }
+  return <OrderOpen />;
+}
+
+function OrderOpen() {
   const { cart, cartCount, cartTotal, addToCart, clearCart, openCart, cartOpen } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const [banner, setBanner] = useState(null); // 'success' | 'cancel'

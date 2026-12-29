@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PHONE, PHONE_HREF, PLAN_RULE, TESTIMONIALS } from '../data/menu.js';
 import { resolveEndpoint, submitToFormspree } from '../lib/formspree.js';
+import { TEMPORARILY_CLOSED } from '../data/status.js';
+import ClosedNotice from '../components/ClosedNotice.jsx';
 
 // Radio options mirror the "What we do" cards word for word so nobody has to
 // translate between the pitch and the form.
@@ -110,6 +112,20 @@ function TextField({
 }
 
 export default function Catering() {
+  if (TEMPORARILY_CLOSED) {
+    return (
+      <ClosedNotice heading="Catering requests are paused">
+        <p>
+          We&apos;re temporarily closed and aren&apos;t booking catering for now.
+          The quote form will come back when we reopen.
+        </p>
+      </ClosedNotice>
+    );
+  }
+  return <CateringOpen />;
+}
+
+function CateringOpen() {
   const [fields, setFields] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});

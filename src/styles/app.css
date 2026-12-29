@@ -113,3 +113,17 @@
   .section { padding-block: var(--s-7); }
   .section--roomy { padding-block: var(--s-8); }
 }
+
+/* ---- Temporarily closed ---- */
+.closed-bar {
+  background: var(--ink); color: var(--bg-light);
+  padding: var(--s-2) var(--s-3); text-align: center;
+}
+.closed-bar p { margin: 0 auto; max-width: none; font-size: var(--text-sm); }
+.closed-notice { background: var(--bg-light); }
+.closed-notice__card {
+  max-width: 68ch; padding: var(--s-6) var(--s-5);
+  border-left: 6px solid var(--flag-red);
+}
+.closed-notice__card h1 { font-size: var(--text-3xl); margin: 0 0 var(--s-4); }
+.closed-notice__phone { color: var(--muted); }

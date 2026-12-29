@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { PHONE, PHONE_HREF } from '../data/menu.js';
 import { useCart } from '../context/CartContext.jsx';
+import { TEMPORARILY_CLOSED } from '../data/status.js';
 
 const NAV = [
   { to: '/order', label: 'Menu & Ordering' },
@@ -38,7 +39,7 @@ export default function Header() {
             <span aria-hidden="true">☎</span>
             <span className="site-header__phone-num">{PHONE}</span>
           </a>
-          {pathname.startsWith('/order') && (
+          {pathname.startsWith('/order') && !TEMPORARILY_CLOSED && (
             <button type="button" className="btn btn--primary site-header__cart" onClick={openCart}>
               Cart{cartCount > 0 ? ` (${cartCount})` : ''}
             </button>

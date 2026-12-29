@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PHONE, PHONE_HREF, INSTAGRAM } from '../data/menu.js';
+import { TEMPORARILY_CLOSED } from '../data/status.js';
 
 // The footer is the committed move made literal: the DC flag's statutory
 // 3:2:1:2:2 stack (DC Code §1-151) rendered as layout bands.
@@ -20,7 +21,9 @@ export default function Footer() {
           <div>
             <a href={PHONE_HREF}>{PHONE}</a>
             <a href={INSTAGRAM} target="_blank" rel="noreferrer">@202_bbq on Instagram</a>
-            <p className="site-footer__hours">Order Mon–Thu · Pickup &amp; delivery Fri–Sun</p>
+            <p className="site-footer__hours">
+              {TEMPORARILY_CLOSED ? 'Temporarily closed' : <>Order Mon–Thu · Pickup &amp; delivery Fri–Sun</>}
+            </p>
           </div>
         </div>
       </div>

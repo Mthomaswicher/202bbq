@@ -2,6 +2,7 @@ import '../styles/events.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { partitionEvents, INSTAGRAM } from '../data/menu.js';
+import { TEMPORARILY_CLOSED } from '../data/status.js';
 
 const TABS = [
   { id: 'upcoming', label: 'Upcoming' },
@@ -159,6 +160,7 @@ export default function Events() {
         </section>
       </div>
 
+      {!TEMPORARILY_CLOSED && (
       <section className="section events-cta">
         <div className="wrap">
           <h2>Want 202BBQ at your thing?</h2>
@@ -169,6 +171,7 @@ export default function Events() {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }
